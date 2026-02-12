@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* CARE Design System - Calming health-focused palette */
+
+@layer base {
+  :root {
+    --background: 180 20% 99%;
+    --foreground: 200 25% 15%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 200 25% 15%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 200 25% 15%;
+
+    --primary: 174 62% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 180 15% 95%;
+    --secondary-foreground: 200 25% 25%;
+
+    --muted: 180 10% 94%;
+    --muted-foreground: 200 15% 45%;
+
+    --accent: 174 45% 90%;
+    --accent-foreground: 174 62% 30%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 180 15% 88%;
+    --input: 180 15% 88%;
+    --ring: 174 62% 40%;
+
+    --radius: 0.75rem;
+
+    /* CARE-specific tokens */
+    --care-green: 145 60% 45%;
+    --care-green-foreground: 0 0% 100%;
+    --care-amber: 38 90% 50%;
+    --care-amber-foreground: 38 90% 15%;
+    --care-red: 0 70% 55%;
+    --care-red-foreground: 0 0% 100%;
+
+    --sidebar-background: 180 15% 97%;
+    --sidebar-foreground: 200 25% 25%;
+    --sidebar-primary: 174 62% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 180 15% 92%;
+    --sidebar-accent-foreground: 200 25% 20%;
+    --sidebar-border: 180 15% 88%;
+    --sidebar-ring: 174 62% 40%;
+  }
+
+  .dark {
+    --background: 200 25% 8%;
+    --foreground: 180 15% 95%;
+
+    --card: 200 25% 12%;
+    --card-foreground: 180 15% 95%;
+
+    --popover: 200 25% 12%;
+    --popover-foreground: 180 15% 95%;
+
+    --primary: 174 55% 50%;
+    --primary-foreground: 200 25% 8%;
+
+    --secondary: 200 20% 18%;
+    --secondary-foreground: 180 15% 90%;
+
+    --muted: 200 20% 18%;
+    --muted-foreground: 180 10% 60%;
+
+    --accent: 200 20% 22%;
+    --accent-foreground: 174 55% 65%;
+
+    --destructive: 0 65% 45%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 200 20% 20%;
+    --input: 200 20% 20%;
+    --ring: 174 55% 50%;
+
+    /* CARE-specific tokens - dark mode */
+    --care-green: 145 55% 40%;
+    --care-green-foreground: 0 0% 100%;
+    --care-amber: 38 85% 45%;
+    --care-amber-foreground: 0 0% 100%;
+    --care-red: 0 65% 50%;
+    --care-red-foreground: 0 0% 100%;
+
+    --sidebar-background: 200 25% 10%;
+    --sidebar-foreground: 180 15% 90%;
+    --sidebar-primary: 174 55% 50%;
+    --sidebar-primary-foreground: 200 25% 8%;
+    --sidebar-accent: 200 20% 16%;
+    --sidebar-accent-foreground: 180 15% 90%;
+    --sidebar-border: 200 20% 18%;
+    --sidebar-ring: 174 55% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+}
+
+@layer utilities {
+  .care-score-gradient {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(174 62% 50%) 100%);
+  }
+}

@@ -1,0 +1,17 @@
+# C.A.R.E - Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# Core data science
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Visualization (optional, for Jupyter notebooks)
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Machine learning (optional, for advanced analysis)
+scikit-learn>=1.3.0
+
+# Jupyter notebook support
+jupyter>=1.0.0
+ipykernel>=6.0.0

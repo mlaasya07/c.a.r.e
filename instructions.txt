@@ -1,0 +1,280 @@
+================================================================================
+                    c.a.r.e - DEPLOYMENT & INSTALLATION GUIDE
+                    Cumulative Activity Recovery Estimator
+================================================================================
+
+TABLE OF CONTENTS
+-----------------
+1. Quick Start (Web)
+2. Native Mobile App (iOS/Android) with Capacitor
+3. Health App Integrations (Strava, Fitbit, Google Fit)
+4. Python Data Analysis Setup
+5. Troubleshooting
+
+================================================================================
+1. QUICK START (WEB)
+================================================================================
+
+The c.a.r.e app is primarily a web application.
+
+To deploy your own version:
+
+  1. Build the project: npm run build
+  2. Deploy the dist/ folder to your preferred hosting provider
+  3. Users can add it to their home screen from the browser
+
+
+================================================================================
+2. NATIVE MOBILE APP (iOS/Android) - CAPACITOR
+================================================================================
+
+For a native app with full device access, follow these steps:
+
+PREREQUISITES:
+--------------
+• Node.js 18+ installed (https://nodejs.org)
+• Git installed
+• For iOS: Mac with Xcode 15+ installed
+• For Android: Android Studio with SDK 34+
+
+STEP 1: Clone the Repository
+-----------------------------
+git clone https://github.com/YOUR_USERNAME/YOUR_REPO.git
+cd YOUR_REPO
+
+STEP 2: Install Dependencies
+----------------------------
+npm install
+
+STEP 3: Install Capacitor
+-------------------------
+npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android
+
+STEP 4: Initialize Capacitor
+---------------------------
+npx cap init "c.a.r.e" "app.care.recovery" --web-dir dist
+
+STEP 5: Configure capacitor.config.ts
+------------------------------------
+Create/update capacitor.config.ts with:
+
+```typescript
+import type { CapacitorConfig } from '@capacitor/cli';
+
+const config: CapacitorConfig = {
+  appId: 'app.care.recovery',
+  appName: 'c.a.r.e',
+  webDir: 'dist',
+  server: {
+    // For development with hot-reload, uncomment:
+    // url: 'https://your-preview-url.example.com',
+    // cleartext: true
+  },
+  plugins: {
+    // Health plugin configuration goes here (see Section 3)
+  }
+};
+
+export default config;
+```
+
+STEP 6: Build the App
+--------------------
+npm run build
+
+STEP 7: Add Platforms
+--------------------
+# For iOS (requires Mac):
+npx cap add ios
+
+# For Android:
+npx cap add android
+
+STEP 8: Sync & Open
+------------------
+npx cap sync
+
+# Open in Xcode (iOS):
+npx cap open ios
+
+# Open in Android Studio:
+npx cap open android
+
+STEP 9: Run on Device
+--------------------
+# Run on connected device or emulator:
+npx cap run ios
+npx cap run android
+
+PUBLISHING:
+----------
+• iOS: Archive in Xcode → Distribute to App Store Connect
+• Android: Build > Generate Signed Bundle → Upload to Play Console
+
+
+================================================================================
+3. HEALTH APP INTEGRATIONS
+================================================================================
+
+c.a.r.e can connect to fitness platforms to automatically import:
+• Heart rate data
+• Activity/workout logs
+• Sleep tracking
+• Respiratory rate
+• Steps and distance
+
+Currently supported integrations:
+
+┌─────────────┬──────────────────────────────────────────────────────────────┐
+│ STRAVA      │ Cross-platform, requires OAuth setup                        │
+├─────────────┼──────────────────────────────────────────────────────────────┤
+│ FITBIT      │ Cross-platform, requires OAuth setup                        │
+├─────────────┼──────────────────────────────────────────────────────────────┤
+│ GOOGLE FIT  │ Android + Web, requires Google Cloud project                │
+├─────────────┼──────────────────────────────────────────────────────────────┤
+│ APPLE HEALTH│ iOS only, requires native Capacitor app + HealthKit plugin  │
+├─────────────┼──────────────────────────────────────────────────────────────┤
+│ APPLE WATCH │ Syncs through Apple Health (no separate integration needed) │
+└─────────────┴──────────────────────────────────────────────────────────────┘
+
+STRAVA INTEGRATION SETUP:
+-------------------------
+1. Go to https://www.strava.com/settings/api
+2. Create an application:
+   - Application Name: c.a.r.e
+   - Authorization Callback Domain: your-app-domain.com
+3. Note your Client ID and Client Secret
+4. In c.a.r.e Dashboard → Settings → Integrations → Connect Strava
+5. Authorize the connection
+
+FITBIT INTEGRATION SETUP:
+------------------------
+1. Go to https://dev.fitbit.com/apps/new
+2. Register an application:
+   - OAuth 2.0 Application Type: Personal
+   - Callback URL: https://your-app-domain.com/auth/fitbit/callback
+3. Note your Client ID and Client Secret
+4. In c.a.r.e Dashboard → Settings → Integrations → Connect Fitbit
+
+GOOGLE FIT SETUP:
+----------------
+1. Go to Google Cloud Console → Create Project
+2. Enable Fitness API
+3. Create OAuth 2.0 credentials
+4. Add authorized redirect URIs
+5. Connect in c.a.r.e Settings
+
+APPLE HEALTH (iOS Only):
+-----------------------
+Requires native Capacitor app with HealthKit plugin:
+
+1. Install the plugin:
+   npm install @nickreynolds/capacitor-healthkit
+
+2. Add to ios/App/App/Info.plist:
+   <key>NSHealthShareUsageDescription</key>
+   <string>c.a.r.e needs access to read your health data for recovery tracking</string>
+   <key>NSHealthUpdateUsageDescription</key>
+   <string>c.a.r.e can write recovery scores to Health</string>
+
+3. Enable HealthKit capability in Xcode:
+   - Select your target → Signing & Capabilities
+   - Click "+ Capability" → HealthKit
+
+4. Sync and rebuild:
+   npx cap sync ios
+   npx cap open ios
+
+Note: Apple Health data stays on-device and is never sent to external servers.
+
+
+================================================================================
+4. PYTHON DATA ANALYSIS SETUP
+================================================================================
+
+For advanced data analysis using the Python notebook:
+
+STEP 1: Navigate to the single/ folder
+--------------------------------------
+cd single/
+
+STEP 2: Create a virtual environment (recommended)
+-------------------------------------------------
+python -m venv care_env
+
+# Activate it:
+# On macOS/Linux:
+source care_env/bin/activate
+
+# On Windows:
+care_env\Scripts\activate
+
+STEP 3: Install dependencies
+---------------------------
+pip install -r requirements.txt
+
+STEP 4: Export your data from c.a.r.e app
+----------------------------------------
+1. Open c.a.r.e in browser
+2. Go to Profile → Data Management → Export CSV
+3. Save the file to the single/ folder
+
+STEP 5: Open Jupyter Notebook
+----------------------------
+jupyter notebook example_notebook.ipynb
+
+STEP 6: Run the analysis
+-----------------------
+Follow the cells in the notebook to:
+• Load and validate your data
+• Visualize recovery trends
+• See factor correlations
+• Get personalized recommendations
+
+
+================================================================================
+5. TROUBLESHOOTING
+================================================================================
+
+COMMON ISSUES:
+
+Q: "npm install" fails
+A: Make sure you have Node.js 18+ installed. Try:
+   node --version
+   npm cache clean --force
+   npm install
+
+Q: Capacitor sync fails
+A: Ensure you've built the app first:
+   npm run build
+   npx cap sync
+
+Q: iOS build fails in Xcode
+A: • Check signing & provisioning profiles
+   • Ensure deployment target is iOS 14+
+   • Run: pod install --repo-update (in ios/App folder)
+
+Q: Android build fails
+A: • Ensure Android SDK 34 is installed
+   • Check gradle wrapper version
+   • Sync project with Gradle files in Android Studio
+
+Q: Health data not syncing
+A: • Verify app has permission to access health data
+   • Check if health services are enabled on device
+   • For Apple Health, ensure HealthKit capability is enabled
+
+Q: Python notebook errors
+A: • Ensure all packages installed: pip install -r requirements.txt
+   • Check your CSV file format matches expected columns
+   • Use Python 3.9+ for best compatibility
+
+GETTING HELP:
+------------
+• Capacitor Docs: https://capacitorjs.com/docs
+• Open an issue on GitHub for bugs
+
+
+================================================================================
+                              Happy Recovery! 💪
+================================================================================

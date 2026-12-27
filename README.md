@@ -1,78 +1,80 @@
-# c.a.r.e — Cumulative Activity Recovery Estimator
+# c.a.r.e: Cumulative Activity Recovery Estimator
 
-## What is c.a.r.e?
+A non-medical recovery tracker. It turns daily activity, sleep, fatigue and stress into one score (0–100) that shows how strain builds up over days, and projects that score a few days ahead.
 
-c.a.r.e is a non-medical recovery tracking system that makes cumulative physical and cognitive strain visible before it becomes damage. Unlike traditional fitness trackers that reset daily, c.a.r.e maintains a rolling recovery burden score (0–100) that reflects the compounding effect of activity, fatigue, sleep deficit, and stress over time.
+The score and forecast are rule-based formulas. No trained machine learning model is used for them.
 
-## Why it Matters
+## Forecast backtest (synthetic data)
 
-Most people underestimate how physical and mental stressors **accumulate**. A single hard workout is recoverable — five consecutive days of hard training with poor sleep creates a recovery debt that can lead to overtraining syndrome, chronic fatigue, and injury. c.a.r.e makes this invisible accumulation visible and actionable.
+I compared the forecast with a simple baseline ("tomorrow = today") on 90 days of synthetic data, with 72 forecasts tested. Error is MAE in score points, so lower is better.
 
-## Core Features
+| Days ahead | C.A.R.E forecast | Baseline |
+|---|---|---|
+| 1 | 0.62 | 0.59 |
+| 2 | 0.94 | 0.81 |
+| 3 | 1.17 | 0.94 |
+| 4 | 1.37 | 1.01 |
+| **Overall** | **1.02** | **0.84** |
 
-### 📊 Recovery Burden Score
-A single number (0–100) that tells you how close you are to overreaching, calculated from daily subjective inputs:
-- **Activity Load** (0–10) — How intense was your physical activity?
-- **Sleep Score** (0–10) — How well did you sleep?
-- **Fatigue Level** (1–5) — How tired do you feel?
-- **Stress Level** (1–5) — How stressed are you?
+**The baseline is currently better.** The synthetic inputs are random from day to day, so there is no real trend for the forecast to pick up. This has not been tested on real logs or health outcomes.
 
-### 🔮 Risk Prediction Engine
-Projects your CARE score over the next 5 days based on recent activity patterns, alerting you before you enter dangerous zones.
+![Backtest results](single/results.png)
 
-### 📈 Live Wearable Simulation
-Simulated real-time vitals dashboard streaming heart rate, SpO2, stress, and sleep data with:
-- Live updating charts
-- Anomaly detection (elevated heart rate, low SpO2, high stress)
-- Risk scoring and categorisation
-- Alert trigger system with event history
+## How it works
 
-### 🏆 Leaderboard
-Opt-in daily leaderboard rewarding good recovery practices and consistent tracking habits.
+```
+daily burden = 0.5×activity + 0.3×fatigue + 0.2×stress − 0.6×sleep   (kept between 0 and 10)
+CARE today   = CARE yesterday × 0.85 + daily burden                  (kept between 0 and 100)
+```
 
-### 📱 Activity Categorisation
-Supports strength, cardio, HIIT, sports, yoga/mobility, outdoor, rest days, and general activity types.
-
-### 📤 Data Export & Import
-Full CSV export/import for offline analysis and data portability.
-
-### 🐍 Python Analysis Tools
-Companion Jupyter notebook and Python module for advanced offline data analysis and visualisation.
-
-### 📱 Native Mobile Support
-Capacitor-based native iOS and Android deployment with health app integrations (Strava, Fitbit, Google Fit, Apple Health).
-
-## Risk Zones
+The forecast applies the same decay, using the average burden of the last 7 days adjusted by its trend (capped at 1.5×). More detail: [docs/FORMULAS.md](docs/FORMULAS.md).
 
 | Zone | Score | Meaning |
-|------|-------|---------|
-| 🟢 Green | 0–30 | Healthy — recovery burden is manageable |
-| 🟡 Amber | 31–60 | Rising strain — consider prioritising rest |
-| 🔴 Red | 61–100 | High burden — strongly recommend recovery focus |
+|---|---|---|
+| 🟢 Green | 0–30 | Healthy |
+| 🟡 Amber | 31–60 | Rising strain |
+| 🔴 Red | 61–100 | High burden |
 
-## Target Audience
+## Features
 
-- **Athletes & Coaches** — Monitor training load and prevent overtraining syndrome
-- **Fitness Enthusiasts** — Track recovery between workouts and optimise rest days
-- **Health-Conscious Individuals** — Build awareness of how daily habits compound over time
-- **Sports Teams** — Team-wide recovery monitoring via the leaderboard system
-- **Rehabilitation Patients** — Track recovery burden during return-to-activity programmes
+- Daily logging and score trend chart
+- Short-range score forecast with alerts
+- AI-written insights (Gemini), separate from the score
+- Simulated wearable dashboard (heart rate, SpO2, stress, sleep), not real device data
+- Opt-in leaderboard
+- CSV export and import
+- Python module and notebook for offline analysis
 
-## Technology Stack
+**Planned:** Strava, Fitbit, Google Fit and Apple Health integrations.
 
-- **Frontend**: React, TypeScript, Vite, Tailwind CSS
-- **Data Visualisation**: Recharts
-- **Backend**: Cloud-hosted with row-level security
-- **Mobile**: Capacitor for native iOS/Android
-- **Data Analysis**: Python (pandas, numpy, Jupyter)
+## Tech stack
 
-## Privacy
+React, TypeScript, Vite, Tailwind CSS, Recharts, Supabase, Capacitor, Python (pandas, numpy, matplotlib)
 
-- All data is stored with strict user-level isolation
-- No data shared between users (except opt-in leaderboard names)
-- Full data export available at any time
-- Users can delete all their data from Settings
+## Run the app
+
+Create a `.env` file with your own Supabase project values:
+
+```
+VITE_SUPABASE_URL=...
+VITE_SUPABASE_PUBLISHABLE_KEY=...
+```
+
+Then:
+
+```
+npm install
+npm run dev
+```
+
+## Run the backtest
+
+```
+cd single
+pip install -r requirements.txt
+python backtest.py --synthetic
+```
 
 ---
 
-*c.a.r.e is not a medical device and does not provide medical advice. It is a personal tracking tool designed to help individuals become more aware of their recovery patterns.*
+*c.a.r.e is not a medical device and does not give medical advice.*
